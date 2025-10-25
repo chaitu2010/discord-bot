@@ -1,0 +1,43 @@
+# main.py
+import os
+import discord
+from discord.ext import commands
+from flask import Flask
+from threading import Thread
+
+# --- keep_alive server (so host knows bot is alive)
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot is running!"
+
+def run():
+    app.run(host="0.0.0.0", port=8080)
+
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
+
+# --- start web server
+keep_alive()
+
+# --- Discord bot setup
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+@bot.event
+async def on_ready():
+    print(f"✅ Logged in as {bot.user}")
+
+@bot.command()
+async def ping(ctx):
+    await ctx.send(f"Pong! 🏓 {round(bot.latency * 1000)}ms")
+
+if __name__ == "__main__":
+    if not TOKEN:
+        print("❌ ERROR: DISCORD_TOKEN not found. Set it in Railway Variables!")
+    else:
+        bot.run(TOKEN)
